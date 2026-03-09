@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Modulo Web ImgBlur (Touch)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+        }
+
+        button,
+        .btn {
+            background: #007AFF;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+            text-decoration: none;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-warning {
+            background: #ff9500;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        #workspaceContainer {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            display: inline-block;
+            margin: 20px 0;
+            max-width: 100%;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #drawingCanvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            touch-action: none;
+            cursor: crosshair;
+        }
+
+        #resultContainer {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .log-area {
+            background: #222;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+    </style>
+    <!-- Caricamento libreria Piexifjs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/piexifjs/1.0.6/piexif.min.js"></script>
+</head>
+
+<body>
+
+    <h1>Web App Module: Censor & Share</h1>
+    <p style="background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; font-weight: bold;">Versione
+        Caricata: v7 (Undo History & Web Share API)</p>
+    <p>Disegna con il dito per oscurare le aree sensibili in grigio solido. Se sbagli, annulla!</p>
+
+    <div class="card">
+        <label for="cameraInput" class="btn">Apri Fotocamera 📸</label>
+        <input type="file" accept="image/*" capture="camera" id="cameraInput" />
+    </div>
+
+    <!-- Area di Lavoro: Il canvas interattivo dove si passa il dito -->
+    <div id="workspaceContainer" class="card">
+        <h2>Passa il dito per censurare:</h2>
+
+        <div class="canvas-wrapper">
+            <canvas id="drawingCanvas"></canvas>
+        </div>
+
+        <br>
+        <div class="button-group">
+            <button id="undoBtn" class="btn btn-warning" disabled>↩️ Annulla (0)</button>
+            <button id="saveBtn" class="btn btn-success">✅ Fine e Continua</button>
+        </div>
+    </div>
+
+    <!-- Risultato Finale: Immagine compilata compressa con EXIF pronti all'invio server -->
+    <div id="resultContainer" class="card">
+        <h2>Immagine Pronta</h2>
+        <p>L'immagine sottostante è il file esportato. I dati GPS sono intatti.</p>
+
+        <img id="finalImage" alt="Immagine finale"
+            style="max-width: 100%; border-radius: 8px; border: 1px solid #ddd;" />
+
+        <br><br>
+        <div class="button-group">
+            <button id="shareBtn" class="btn" style="background: #007AFF;">📤 Condividi / Salva nel Rullino</button>
+            <a id="downloadBtn" class="btn" href="#" download="immagine_censurata.jpg" style="display:none;">⬇️ Scarica
+                Base (.jpg)</a>
+        </div>
+
+        <h3>Log dei Metadati Iniettati:</h3>
+        <div id="logOutput" class="log-area">Attendere...</div>
+    </div>
+
+    <!-- Collegamenti JS -->
+    <script src="src/ImageProcessor.js?v=7"></script>
+    <script src="src/app.js?v=7"></script>
+
+</body>
+
+</html>
